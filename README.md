@@ -1,36 +1,58 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Tone Studio
 
-## Getting Started
+레퍼런스 이미지 한 장에서 사이트·서비스별 이미지 톤을 정하고, 같은 톤의 에셋을 계속 만드는 Windows용 로컬 웹 앱입니다.
 
-First, run the development server:
+## 핵심 원칙
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- 브라우저의 `127.0.0.1:4310`에서만 열립니다.
+- 별도 OpenAI API 키를 받거나 사용하지 않습니다.
+- 현재 Codex에 로그인된 ChatGPT 계정과 내장 이미지 생성을 사용합니다.
+- 별도 API 요금은 없지만 ChatGPT Pro에 포함된 Codex 사용량은 차감되며 무제한은 아닙니다.
+- 프로젝트 기록과 결과 파일은 이 PC에 저장됩니다. 이미지를 생성할 때는 컨셉 설명과 레퍼런스 이미지가 OpenAI로 전송됩니다.
+
+## 처음 준비하기
+
+PowerShell에서 이 폴더로 이동한 뒤 한 번만 실행합니다.
+
+```powershell
+npm install
+npm run build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+그다음부터는 폴더의 `Tone Studio 시작.cmd`를 더블클릭하면 서버가 숨김 상태로 켜지고 브라우저가 열립니다. 종료할 때는 `Tone Studio 종료.cmd`를 실행합니다.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+이미 실행 중이면 기존 화면만 열며, 4310 포트를 다른 프로그램이 사용 중일 때는 그 프로그램을 종료하지 않고 안내합니다.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## 사용 흐름
 
-## Learn More
+1. 새 프로젝트에서 JPG 또는 PNG 레퍼런스 한 장을 선택하면 시각 스타일과 아이콘·오브젝트가 무엇을 나타내고 어떻게 구성됐는지가 각각 정리되며, 생성 전에 두 항목을 직접 다듬을 수 있습니다.
+2. `배경 포함 JPG` 또는 `투명 PNG`, 정사각·가로·세로 비율을 고릅니다.
+3. 서로 독립적으로 만들어진 후보 2개 중 방향을 선택합니다.
+4. “색만 차갑게, 형태는 유지”처럼 한 문장으로 미세조정합니다.
+5. 선택 이미지를 변경되지 않는 `Tone v1` 기준으로 확정합니다.
+6. 새 대상을 적어 같은 톤의 아이콘·일러스트 등을 만듭니다.
 
-To learn more about Next.js, take a look at the following resources:
+후보 하나만 실패하면 성공한 이미지는 그대로 보존됩니다. 앱이 자동으로 다시 생성해 사용량을 중복 차감하지 않으며, 실패한 후보의 버튼을 눌렀을 때만 그 한 장을 다시 만듭니다.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## 투명 PNG 안내
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+투명 PNG는 생성 단계에서 균일한 녹색 배경을 사용하고 이 PC에서 배경을 제거해 실제 RGBA PNG로 저장합니다. 아이콘처럼 윤곽이 분명한 단일 오브젝트에 적합합니다. 털·유리·연기·반투명 재질은 가장자리 품질이 제한될 수 있습니다. 배경 제거에 실패해도 생성 원본은 프로젝트의 실패 원본 폴더에 보존되며, 화면의 `원본을 JPG로 저장` 버튼을 사용할 수 있습니다. API 방식으로 전환하지 않습니다.
 
-## Deploy on Vercel
+## 저장 위치
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- 프로젝트와 전체 이력: `data/projects`
+- 확정한 톤 이미지: `output/tone-studio/<프로젝트 ID>/tone-v1.jpg` 또는 `.png`
+- 로컬 실행 기록과 로그: `data/runtime`
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+기존 후보는 덮어쓰지 않습니다. 기준 이미지를 새로 확정하면 `Tone v2`, `Tone v3`가 추가되고 과거 파생 에셋은 생성 당시 톤 버전에 계속 연결됩니다.
+
+## 개발용 확인
+
+```powershell
+npm run typecheck
+npm run lint
+npm test
+npm run build
+```
+
+자동 테스트는 가짜 Codex 응답과 작은 테스트 이미지를 사용하므로 Pro 이미지 생성 사용량을 소비하지 않습니다. 실제 생성은 웹 화면에서 사용자가 생성 버튼을 눌렀을 때만 시작됩니다.

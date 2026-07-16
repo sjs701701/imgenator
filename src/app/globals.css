@@ -1,26 +1,201 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@custom-variant dark (&:is(.dark *));
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --font-sans: "Geist", "Geist Fallback", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono", "Geist Mono Fallback", ui-monospace, monospace;
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+:root {
+  color-scheme: dark;
+  --background: oklch(0.125 0.006 110);
+  --foreground: oklch(0.955 0.012 105);
+  --card: oklch(0.155 0.007 105);
+  --card-foreground: oklch(0.955 0.012 105);
+  --popover: oklch(0.175 0.008 105);
+  --popover-foreground: oklch(0.955 0.012 105);
+  --primary: oklch(0.89 0.205 126);
+  --primary-foreground: oklch(0.14 0.025 126);
+  --secondary: oklch(0.21 0.008 105);
+  --secondary-foreground: oklch(0.91 0.012 105);
+  --muted: oklch(0.19 0.007 105);
+  --muted-foreground: oklch(0.68 0.012 105);
+  --accent: oklch(0.245 0.025 126);
+  --accent-foreground: oklch(0.91 0.16 126);
+  --destructive: oklch(0.65 0.19 26);
+  --border: oklch(0.33 0.01 105 / 55%);
+  --input: oklch(0.235 0.009 105);
+  --ring: oklch(0.89 0.205 126);
+  --radius: 0.72rem;
+  --studio-canvas: oklch(0.105 0.006 105);
+  --studio-panel: oklch(0.145 0.007 105);
+  --studio-line: oklch(0.37 0.01 105 / 44%);
+  --studio-lime: oklch(0.89 0.205 126);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    @apply font-sans;
+    background: var(--background);
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    min-width: 320px;
+    min-height: 100svh;
+    overflow-x: hidden;
+  }
+
+  button,
+  [role="button"] {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  ::selection {
+    color: var(--primary-foreground);
+    background: color-mix(in oklch, var(--primary) 78%, transparent);
   }
 }
 
-body {
+@layer utilities {
+  .studio-grid {
+    background-color: var(--studio-canvas);
+    background-image:
+      linear-gradient(var(--studio-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--studio-line) 1px, transparent 1px);
+    background-size: 32px 32px;
+    background-position: -1px -1px;
+  }
+
+  .alpha-grid {
+    background-color: #181a18;
+    background-image:
+      linear-gradient(45deg, #242724 25%, transparent 25%),
+      linear-gradient(-45deg, #242724 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #242724 75%),
+      linear-gradient(-45deg, transparent 75%, #242724 75%);
+    background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+    background-size: 16px 16px;
+  }
+
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .thin-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklch, var(--foreground) 18%, transparent) transparent;
+  }
+}
+
+.modu-mobile-sticky-action {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 30;
+  margin-inline: 0;
+  padding-inline: 1.25rem;
   background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+}
+
+.modu-mobile-sticky-action::before {
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  left: 0;
+  height: 26px;
+  pointer-events: none;
+  content: "";
+  background: linear-gradient(to top, var(--background), transparent);
+}
+
+@media (min-width: 1024px) {
+  #tone-project-navigation {
+    --tw-translate-x: 0px !important;
+    --tw-translate-y: 0px !important;
+    transform: none !important;
+  }
+
+  .modu-mobile-sticky-action {
+    position: static;
+    margin-inline: 0;
+    padding-inline: 0;
+    background: transparent;
+  }
+
+  .modu-mobile-sticky-action::before {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media (max-width: 639px) {
+  .tone-project-mobile-sticky-action {
+    z-index: 60;
+    padding: 0.75rem 1.5rem max(1.25rem, env(safe-area-inset-bottom));
+    border-bottom-right-radius: var(--radius-lg);
+    border-bottom-left-radius: var(--radius-lg);
+    background: #171917;
+  }
+
+  .tone-project-mobile-sticky-action::before {
+    background: linear-gradient(to top, #171917, transparent);
+  }
+}
+
+@media (min-width: 640px) {
+  .tone-project-mobile-sticky-action {
+    position: static;
+    z-index: auto;
+    margin-inline: 0;
+    padding-right: 0;
+    padding-bottom: 0;
+    padding-left: 0;
+    background: transparent;
+  }
+
+  .tone-project-mobile-sticky-action::before {
+    display: none;
+  }
 }

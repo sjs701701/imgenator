@@ -12,6 +12,8 @@
 
 # testing
 /coverage
+/playwright-report
+/test-results
 
 # next.js
 /.next/
@@ -19,6 +21,11 @@
 
 # production
 /build
+
+# Tone Studio local-only data and generated files
+/data
+/output
+/tmp
 
 # misc
 .DS_Store
